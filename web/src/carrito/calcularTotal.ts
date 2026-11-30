@@ -1,27 +1,34 @@
-interface ItemCarrito {
+/**
+ * Representa un producto dentro del carrito de compras.
+ */
+export interface ProductoCarrito {
+  /** Precio unitario del producto. */
   precio: number;
+  /** Cantidad de unidades del producto (no puede ser negativa). */
   cantidad: number;
+  /** Porcentaje de descuento expresado entre 0 y 1 (opcional). */
   descuento?: number;
 }
 
 /**
- * Calcula el total del carrito aplicando el descuento de cada producto.
+ * Calcula el importe total de los productos del carrito, aplicando descuentos
+ * opcionales y redondeando el resultado a 2 decimales.
  *
- * El descuento omitido se considera 0 y el total final se redondea a dos
- * decimales.
- *
- * @param items Productos y cantidades que componen el carrito.
- * @returns El importe total del carrito.
- * @throws {Error} Si alguna cantidad es negativa (mensaje: "Cantidad inválida").
+ * @param items Lista de productos del carrito.
+ * @returns Total acumulado redondeado a 2 decimales.
+ * @throws {Error} Si algún producto tiene una cantidad negativa ("Cantidad inválida").
  */
-export function calcularTotal(items: ItemCarrito[]): number {
-  const total = items.reduce((acumulado, { precio, cantidad, descuento = 0 }) => {
-    if (cantidad < 0) {
+export function calcularTotal(items: readonly ProductoCarrito[]): number {
+  let total = 0;
+
+  for (const item of items) {
+    if (item.cantidad < 0) {
       throw new Error("Cantidad inválida");
     }
 
-    return acumulado + precio * cantidad * (1 - descuento);
-  }, 0);
+    const descuento = item.descuento ?? 0;
+    total += item.precio * item.cantidad * (1 - descuento);
+  }
 
   return Math.round((total + Number.EPSILON) * 100) / 100;
 }
